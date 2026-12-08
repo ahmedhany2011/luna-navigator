@@ -1,0 +1,57 @@
+{
+ "spacing_m": 40.0,
+ "factor": 8,
+ "cells": 375,
+ "extent_m": 15000.0,
+ "window_m": 15000.0,
+ "sites": [
+  {
+   "key": "Site01",
+   "name_ar": "حرف الوصل",
+   "name_en": "Connecting Ridge",
+   "centre_lat": -89.4632,
+   "centre_lon": 222.5104,
+   "elev_min": -350.70001220703125,
+   "elev_max": 1958.300048828125,
+   "elev_median": 1230.800048828125,
+   "slope_mean": 12.390000343322754,
+   "slope_max": 31.5,
+   "slope_p90": 20.100000381469727,
+   "pct_under_10": 37.6,
+   "pct_under_15": 67.4,
+   "bytes": 421875
+  },
+  {
+   "key": "Site07",
+   "name_ar": "قمّة قرب شاكليتون",
+   "name_en": "Peak near Shackleton",
+   "centre_lat": -88.811,
+   "centre_lon": 123.6901,
+   "elev_min": -211.0,
+   "elev_max": 1648.300048828125,
+   "elev_median": 958.2000122070312,
+   "slope_mean": 10.859999656677246,
+   "slope_max": 35.20000076293945,
+   "slope_p90": 16.600000381469727,
+   "pct_under_10": 43.1,
+   "pct_under_15": 81.7,
+   "bytes": 421875
+  },
+  {
+   "key": "Site23",
+   "name_ar": "كتلة مالابير",
+   "name_en": "Malapert Massif",
+   "centre_lat": -85.9948,
+   "centre_lon": 359.7642,
+   "elev_min": 2181.60009765625,
+   "elev_max": 5172.89990234375,
+   "elev_median": 4121.89990234375,
+   "slope_mean": 18.059999465942383,
+   "slope_max": 44.099998474121094,
+   "slope_p90": 26.299999237060547,
+   "pct_under_10": 13.1,
+   "pct_under_15": 30.8,
+   "bytes": 421875
+  }
+ ]
+}

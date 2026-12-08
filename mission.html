@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUNA NAVIGATOR — تاريخ المهمة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">LUNA NAVIGATOR<small>EXPLORE. ANALYZE. DECIDE.</small></div>
+    <nav class="main">
+      <a href="index.html">المقارنة والترتيب</a>
+      <a class="on" href="mission.html">تاريخ المهمة</a>
+      <a href="surface.html">المجسّم الأرضي</a>
+      <a href="method.html">المنهجية والبيانات</a>
+      <a href="site-01.html">حرف الوصل</a>
+      <a href="site-07.html">قمّة قرب شاكليتون</a>
+      <a href="site-23.html">كتلة مالابير</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>تاريخ المهمة</h1>
+  <div class="note" style="margin:14px 0 0">
+    <strong>لماذا تتغيّر رؤية الأرض؟</strong> القمر يدور حول الأرض فيبقى وجهه نفسه نحوها، لكنه يتذبذب حول هذا الوضع بمقدار ±6.7° شهريًا. عند عرض 89.5° جنوبًا يعني ذلك أن قرص الأرض يصعد ويهبط حول الأفق بمقدار عدة درجات، فيغيب تحت الأفق نحو نصف كل شهر، ويحجبه التضاريس في أوقات أخرى. لهذا تتغيّر نوافذ الاتصال جذريًا من تاريخ لآخر.
+  </div>
+
+  <p class="lead">ارتفاع الشمس والأرض محسوب من JPL Horizons عند مركز كل منطقة، كل ساعة، ثم قُورن بخط الأفق المحلي المستخرج من نموذج الارتفاع بدقة 5 متر. الشمس تُرى عندما يتجاوز ارتفاعها خط الأفق في اتجاهها.</p>
+
+  <div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <label for="dateSel" style="font-weight:600">تاريخ السيناريو:</label>
+    <select id="dateSel"></select>
+    <span class="muted small">مدة السطح: 6.5 يوم (156 ساعة) من منتصف ليل اليوم المختار UTC</span>
+  </div>
+
+  <div class="card" id="rankBox"></div>
+
+  <div id="siteCards"></div>
+
+
+
+  <h2>فحص الجاهزية وقرار الطوارئ</h2>
+  <div class="card">
+    <p class="small muted" style="margin-top:0">التواريخ هنا سيناريوهات توضيحية لظروف القطب الجنوبي (يوم 1 ويوم 16 من كل شهر، 2027–2028)، وليست نوافذ هبوط لمهمة Artemis III. وإذا تغيّرت الظروف قبل المهمة، هذه الحدود تحدد هل الموقع ما زال صالحًا، ومن البديل. الحدود افتراضية وقابلة للتعديل، وليست متطلبات رسمية من ناسا.</p>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-end">
+      <label class="small">أقل إضاءة مقبولة %<br><input id="thSun" type="number" value="30" min="0" max="100" step="5" style="width:90px;padding:6px"></label>
+      <label class="small">أقل رؤية للأرض %<br><input id="thEarth" type="number" value="25" min="0" max="100" step="5" style="width:90px;padding:6px"></label>
+      <label class="small">أقصى متوسط ميل °<br><input id="thSlope" type="number" value="15" min="0" max="60" step="1" style="width:90px;padding:6px"></label>
+    </div>
+    <div id="verdict" style="margin-top:16px"></div>
+  </div>
+
+  <div class="note" style="margin-top:20px">
+    الخط الرمادي = نطاق خط الأفق عند تسع نقاط داخل المنطقة (أدنى وأعلى)، والخط المتقطّع = الوسيط. المنطقة الملوّنة أسفل الخط المتقطّع مظللة. الارتفاعات محسوبة عند مركز المنطقة من هندسة Horizons، والأفق من نموذج LOLA بدقة 5 متر.
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    هندسة الشمس والأرض: JPL Horizons API (observer coord@301) · خط الأفق: LOLA 5 m/px DEM · نموذج الإضاءة المنشور: LOLA 60 m/px.
+  </div>
+</footer>
+<script src="mission.js"></script>
+</body>
+</html>

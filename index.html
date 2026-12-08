@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUNA NAVIGATOR — المقارنة والترتيب</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <div class="brand">LUNA NAVIGATOR<small>EXPLORE. ANALYZE. DECIDE.</small></div>
+    <nav class="main">
+      <a class="on" href="index.html">المقارنة والترتيب</a>
+      <a href="mission.html">تاريخ المهمة</a>
+      <a href="surface.html">المجسّم الأرضي</a>
+      <a href="method.html">المنهجية والبيانات</a>
+      <a href="site-01.html">حرف الوصل</a>
+      <a href="site-07.html">قمّة قرب شاكليتون</a>
+      <a href="site-23.html">كتلة مالابير</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="tagline">EXPLORE. ANALYZE. DECIDE.</div>
+    <h1>اختيار موقع هبوط عند القطب الجنوبي للقمر</h1>
+    <p>ثلاث مناطق من قائمة ناسا للمناطق المرشّحة لمهمة Artemis III (إعلان أغسطس 2022): حرف الوصل، قمّة قرب شاكليتون، وكتلة مالابير. نستخدمها هنا كتمرين لاختيار موقع هبوط عند القطب الجنوبي، لا كتخطيط لهبوط Artemis. تحديث ناسا في أكتوبر 2024 قلّص القائمة إلى تسع مناطق ولم يبقَ من هذه الثلاث إلا كتلة مالابير، ومهمة Artemis III نفسها صارت في 2027 اختبارًا لمعدّات الهبوط في مدار أرضي منخفض، والهبوط المأهول مستهدف في 2028. كل رقم في هذه الأداة محسوب من بيانات LOLA الحقيقية ومن هندسة الشمس والأرض من JPL Horizons، ولا يوجد رقم تقديري واحد.</p>
+  </div>
+
+  <h2>المقارنة</h2>
+  <p class="muted small">المساحة: مربع 15×15 كم حول مركز كل منطقة. التضاريس بدقة 5 متر/بكسل. الإضاءة ورؤية الأرض من الخرائط المنشورة بدقة 60 متر/بكسل، ومتوسطها على 2009–2013.</p>
+  <div id="table"></div>
+
+  <h2>الترتيب بالأوزان</h2>
+  <p>الدرجات معيارية بين المناطق الثلاث: 1 = الأفضل في هذا العامل، 0 = الأضعف. الأوزان افتراضية متساوية، وهي <strong>عنصر نائب</strong> حتى يختارها ويبرّرها صاحب المشروع.</p>
+  <div class="grid2">
+    <div class="card sliders">
+      <h3>الأوزان</h3>
+      <label for="wt">التضاريس (الميل)</label>
+      <div class="row"><input id="wt" type="range" min="0" max="100" step="1" value="33"><span class="val" id="wtv">33%</span></div>
+      <label for="wi">الإضاءة</label>
+      <div class="row"><input id="wi" type="range" min="0" max="100" step="1" value="33"><span class="val" id="wiv">33%</span></div>
+      <label for="wc">رؤية الأرض (الاتصال)</label>
+      <div class="row"><input id="wc" type="range" min="0" max="100" step="1" value="34"><span class="val" id="wcv">34%</span></div>
+      <p class="small muted" style="margin-top:14px">تحريك أي شريط يوزّع الباقي بالنسب نفسها بين العاملين الآخرين.</p>
+      <div id="winnerBox" style="margin-top:16px"></div>
+    </div>
+    <div class="card">
+      <h3>الدرجات</h3>
+      <div id="scores"></div>
+      <p class="small muted" style="margin-top:12px">الدرجة = مجموع (الوزن × الدرجة المعيارية) لكل عامل.</p>
+    </div>
+  </div>
+
+  <h2>هل يصمد الترتيب؟</h2>
+  <p>حُسب الفائز على شبكة كاملة من الأوزان (خطوة 0.02، أي <span id="npts"></span> نقطة)، ثم مرة أخرى لكل نقطة وزن مع كل تاريخ من 48 تاريخًا توضيحيًا.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>خريطة الأوزان</h3>
+      <p class="small muted">كل نقطة = وزن. اللون = المنطقة الفائزة عند هذا الوزن.</p>
+      <div class="small" style="text-align:center;font-weight:600;margin-bottom:2px">التضاريس 100%</div>
+      <div class="chart-box" style="padding:4px 6px"><svg id="tri" viewBox="0 0 400 316" role="img" aria-label="خريطة فضاء الأوزان"></svg></div>
+      <div class="small" style="display:flex;justify-content:space-between;font-weight:600;margin-top:4px"><span>الإضاءة 100%</span><span>الاتصال 100%</span></div>
+      <div class="legend" id="triLegend"></div>
+    </div>
+    <div class="card">
+      <h3>حصّة كل منطقة من الفوز</h3>
+      <div id="shares"></div>
+      <h3 style="margin-top:22px">نقاط الانقلاب</h3>
+      <div id="flips"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>مع التواريخ</h3>
+    <p class="small muted">الإضاءة والاتصال يُعاد حسابهما لكل تاريخ من 48 تاريخًا توضيحيًا (يوم 1 ويوم 16 من كل شهر، 2027–2028، مدة سطحية 6.5 يوم)، مع بقاء التضاريس ثابتة. هذه التواريخ سيناريوهات لظروف القطب الجنوبي، وليست نوافذ هبوط لمهمة Artemis III.</p>
+    <div id="dates"></div>
+  </div>
+
+  <div class="note" style="margin-top:22px">
+    <strong>ما لا تقوله هذه الأداة:</strong> الإضاءة المنشورة بدقة 60 متر مبنية على نموذج ارتفاع قديم، فتقلّل القمم الصغيرة. الأرقام صالحة للمقارنة بين المناطق، وليست وعدًا بضوء مستمر عند نقطة بعينها. التفاصيل في صفحة <a href="method.html">المنهجية</a>.
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    المصادر: LOLA 5 m/px DEMs (PGDA, NASA GSFC) · خرائط الإضاءة ورؤية الأرض (LOLA, MIT) · هندسة الشمس والأرض (JPL Horizons) · قائمة المناطق المرشّحة (NASA، 2022) وتحديثها (2024) وخطة Artemis III الحالية (2026).
+    <br>كل الأرقام محسوبة من الملفات الخام، والسكربتات مرفقة مع المشروع.
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
