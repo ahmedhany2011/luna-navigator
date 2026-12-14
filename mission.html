@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050711">
+<title>LUNA NAVIGATOR · نوافذ المهمة</title>
+<link rel="stylesheet" href="ref.css">
+<link rel="stylesheet" href="site.css">
+<style>
+  .m-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  @media (max-width: 900px) { .m-cards { grid-template-columns: 1fr; } }
+  .m-card { border: 1px solid var(--line); background: #0d142ba3; padding: 16px; }
+  .m-card h3 { font: 500 16px var(--display); margin: 6px 0 10px; }
+  .m-kv { display: flex; justify-content: space-between; font: 11px var(--mono); color: var(--muted); padding: 4px 0; }
+  .m-kv b { color: var(--silver); font-weight: 400; }
+  .date-table { border: 1px solid var(--line); margin-top: 14px; max-height: 460px; overflow: auto; }
+  .date-table .table-row { grid-template-columns: 1.1fr repeat(4, 1fr); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="side-rail" id="rail"></aside>
+  <main class="main-stage">
+    <header class="topbar" id="topbar"></header>
+    <div class="page-frame">
+      <div class="page-content">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow" id="mEyebrow"></div>
+            <h1 id="mH1"></h1>
+            <p id="mP"></p>
+          </div>
+          <span class="section-index" id="mIndex"></span>
+        </div>
+        <div class="m-cards" id="mCards"></div>
+        <div class="date-table comparison-table" id="mTable"></div>
+      </div>
+      <footer class="app-footer" id="footer"></footer>
+    </div>
+  </main>
+  <nav class="mobile-nav" id="mobilenav"></nav>
+</div>
+
+<script>
+window.PAGE = { kicker: 'MISSION WINDOWS', kicker_ar: 'نوافذ المهمة', title: '48 SCENARIO DATES', title_ar: '٤٨ تاريخًا توضيحيًا', active: 'sun' };
+const T = {
+  ar: { eyebrow: '06 / نوافذ المهمة', h1: '٤٨ تاريخًا، وكل تاريخ بيتغيّر معاه الضوء والاتصال.',
+    p: 'لكل تاريخ من 2027 و2028، حُسبت نسبة الوقت المضاء، وأطول فترة ظلام متصل، ونسبة رؤية الأرض، وأطول انقطاع. التواريخ سيناريوهات توضيحية، مش جدول إطلاق.',
+    idx: 'نافذة 2027–2028', dates: 'التواريخ', lit: 'الوقت المضاء', dark: 'أطول ظلام', earth: 'رؤية الأرض', out: 'أطول انقطاع',
+    hours: 'ساعة', site: 'الموقع', coverage: 'تغطية النافذة', meanLit: 'متوسط الإضاءة في النافذة', meanEarth: 'متوسط رؤية الأرض' },
+  en: { eyebrow: '06 / MISSION WINDOWS', h1: '48 dates, and the light and the link change with each one.',
+    p: 'For each date across 2027 and 2028: lit fraction, longest continuous dark stretch, Earth-visible fraction, and longest outage. The dates are illustrative scenarios, not a launch schedule.',
+    idx: 'WINDOW 2027-2028', dates: 'Date', lit: 'Lit', dark: 'Longest dark', earth: 'Earth', out: 'Longest outage',
+    hours: 'h', site: 'Site', coverage: 'Window coverage', meanLit: 'Mean lit fraction', meanEarth: 'Mean Earth fraction' }
+};
+</script>
+<script src="shell.js"></script>
+<script>
+fetch('data.json').then(r => r.json()).then(d => {
+  function render(lang) {
+    const ar = lang === 'ar', t = T[lang];
+    document.getElementById('mEyebrow').textContent = t.eyebrow;
+    document.getElementById('mH1').textContent = t.h1;
+    document.getElementById('mP').textContent = t.p;
+    document.getElementById('mIndex').textContent = t.idx;
+    document.getElementById('mCards').innerHTML = d.sites.map((s, i) => {
+      const w = d.windows.filter(x => x.site === s.key);
+      const c = d.checks[s.key];
+      const meanLit = w.reduce((a, b) => a + b.sunlit_frac, 0) / w.length;
+      const meanEarth = w.reduce((a, b) => a + b.earth_frac, 0) / w.length;
+      return `<article class="m-card"><span class="site-call">LUNA-0${i + 1}</span>
+        <h3>${ar ? s.name_ar : s.name}</h3>
+        <div class="m-kv"><span>${t.coverage}</span><b dir="ltr">${c.hours} ${t.hours}</b></div>
+        <div class="m-kv"><span>${t.meanLit}</span><b dir="ltr">${Math.round(meanLit * 100)} %</b></div>
+        <div class="m-kv"><span>${t.meanEarth}</span><b dir="ltr">${Math.round(meanEarth * 100)} %</b></div>
+        <div class="m-kv"><span>${t.dark}</span><b dir="ltr">${Math.max(...w.map(x => x.dark_longest_h))} ${t.hours}</b></div>
+        <div class="m-kv"><span>${t.out}</span><b dir="ltr">${Math.max(...w.map(x => x.earth_longest_outage_h))} ${t.hours}</b></div>
+      </article>`;
+    }).join('');
+    const head = `<div class="table-row table-head"><span>${t.dates}</span><span>LUNA-01</span><span>LUNA-02</span><span>LUNA-03</span><span>${t.earth}</span></div>`;
+    const byDate = {};
+    d.windows.forEach(w => { (byDate[w.date] = byDate[w.date] || {})[w.site] = w; });
+    const body = Object.keys(byDate).sort().map(date => {
+      const r = byDate[date];
+      const cells = d.sites.map(s => {
+        const w = r[s.key];
+        return `<span dir="ltr"><b>${Math.round(w.sunlit_frac * 100)}</b>% · ${w.dark_longest_h}h</span>`;
+      }).join('');
+      const e = Math.round(r[d.sites[0].key].earth_frac * 100);
+      return `<div class="table-row"><span dir="ltr">${date}</span>${cells}<span dir="ltr"><b>${e}</b>%</span></div>`;
+    }).join('');
+    document.getElementById('mTable').innerHTML = head + body;
+  }
+  window.onLang = render; render(window.LUNA.lang);
+});
+</script>
+</body>
+</html>

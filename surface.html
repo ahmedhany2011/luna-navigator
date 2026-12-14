@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LUNA NAVIGATOR — التضاريس 3D</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html,body{height:100%;overflow:hidden;background:#05070b}
+  #scene{position:fixed;inset:0}
+  #scene canvas{display:block;width:100%;height:100%;touch-action:none}
+  .s-top{
+    position:fixed;top:0;right:0;left:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+    padding:9px 14px;background:rgba(6,11,18,.88);border-block-end:1px solid #1a2634;
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  }
+  .s-brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:#e9f0f8;font-weight:800;
+    font-size:12.5px;letter-spacing:.13em;font-family:var(--mono)}
+  .s-brand:hover{text-decoration:none}
+  .s-brand i{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);display:block}
+  .seg{display:flex;gap:4px;flex-wrap:wrap}
+  .seg button{font:inherit;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#b9c8d8;
+    background:#0b1520;border:1px solid #1f2e3e;border-radius:5px;padding:5px 10px;cursor:pointer;line-height:1.4}
+  .seg button.on{background:var(--cyan);color:#04121b;border-color:var(--cyan);font-weight:700}
+  .seg button:hover{border-color:#2f4a63}
+  .seg button.on:hover{background:var(--cyan)}
+  .s-right{margin-inline-start:auto;display:flex;align-items:center;gap:10px}
+  .badge{background:rgba(245,165,36,.14);color:var(--amber);border:1px solid rgba(245,165,36,.35);
+    font-family:var(--mono);font-size:10px;letter-spacing:.08em;padding:4px 9px;border-radius:4px;white-space:nowrap}
+  .lang{display:flex;border:1px solid #243447;border-radius:6px;overflow:hidden;background:#070c12}
+  .lang button{font:inherit;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;padding:5px 9px;
+    background:none;color:#7d8ea3;border:0;cursor:pointer}
+  .lang button.on{background:var(--cyan);color:#04121b;font-weight:700}
+  .panel{position:fixed;z-index:20;background:rgba(6,11,18,.9);color:#e9f0f8;border:1px solid #1f2e3e;
+    border-radius:9px;padding:9px 12px;font-size:12px;line-height:1.6;
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);max-width:min(320px,50vw)}
+  #legend{bottom:62px;inset-inline-start:12px}
+  #legend .sw{display:flex;align-items:center;gap:7px;margin-top:3px}
+  #legend .sw i{width:16px;height:9px;border-radius:2px;display:inline-block;flex:none}
+  #readout{
+    position:fixed;bottom:0;right:0;left:0;z-index:20;background:rgba(6,11,18,.94);color:#fff;
+    border-block-start:1px solid #1a2634;padding:8px 14px;font-size:12.5px;display:flex;flex-wrap:wrap;
+    gap:6px 18px;align-items:center;font-family:var(--mono);letter-spacing:.03em
+  }
+  #readout b{font-variant-numeric:tabular-nums;color:var(--cyan);font-weight:600}
+  #readout .hint{color:#5b6b7e;font-size:11px;margin-inline-start:auto;font-family:var(--sans)}
+  #readout a{color:var(--cyan)}
+  #overlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+    background:rgba(5,7,11,.9);color:#e9f0f8;padding:24px;text-align:center;font-size:14.5px}
+  #overlay.hide{display:none}
+  #overlay .box{max-width:460px;background:#0a1018;border:1px solid #243447;border-radius:12px;padding:22px}
+  #overlay a{color:var(--cyan)}
+  @media (max-width:720px){
+    .s-top{padding:7px 9px;gap:6px}
+    .s-brand{font-size:11px}
+    .seg button{font-size:10px;padding:4px 7px}
+    .badge{font-size:9px;padding:3px 6px}
+    #legend{bottom:56px;inset-inline-start:8px;max-width:54vw;font-size:11px;padding:7px 9px}
+    #readout{font-size:11px;padding:6px 10px;gap:4px 12px}
+    #readout .hint{display:none}
+  }
+  :root { --cyan: #24b8ff; --amber: #ffb45e; }
+  .s-top { background: #050711f2; border-block-end: 1px solid #a7c1ec26; }
+  .s-brand { color: #f5f7ff; }
+  .seg button { background: #0d142b; border-color: #a7c1ec33; color: #97a6c2; border-radius: 3px; }
+  .seg button.on { background: var(--blue, #24b8ff); color: #04101d; border-color: #24b8ff; }
+  .lang { background: #050711; border-color: #a7c1ec33; }
+  .panel, #readout { background: #050711f2; border-color: #a7c1ec26; }
+  #readout b { color: #24b8ff; }
+</style>
+</head>
+<body data-title-ar="LUNA NAVIGATOR — التضاريس ثلاثية الأبعاد" data-title-en="LUNA NAVIGATOR — Terrain 3D">
+<div id="scene"></div>
+
+<header class="s-top">
+  <a class="s-brand" href="index.html"><i></i>LUNA NAVIGATOR</a><a class="s-brand" id="backSite" href="site.html" style="opacity:.7;font-weight:500;font-size:11px">← تفاصيل الموقع / SITE DETAIL</a>
+  <div class="seg" id="sites"></div>
+  <div class="seg" id="modes">
+    <button data-mode="relief" class="on" data-t-ar="تظليل التضاريس" data-t-en="TERRAIN SHADING">تظليل التضاريس</button>
+    <button data-mode="slope" data-t-ar="خريطة الميل" data-t-en="SLOPE MAP">خريطة الميل</button>
+  </div>
+  <div class="s-right">
+    <span class="badge" id="badge">تضخيم رأسي ×3</span>
+    <div class="lang"><button data-lang-btn="ar">AR</button><button data-lang-btn="en">EN</button></div>
+  </div>
+</header>
+
+<div class="panel" id="legend"></div>
+
+<div id="readout">
+  <span data-t-ar="الارتفاع" data-t-en="ELEVATION">الارتفاع</span> <b id="rElev">—</b>
+  <span data-t-ar="الميل" data-t-en="SLOPE">الميل</span> <b id="rSlope">—</b>
+  <span data-t-ar="المسافة من المركز" data-t-en="DIST FROM CENTRE">المسافة من المركز</span> <b id="rDist">—</b>
+  <span class="hint"><span data-t-ar="اسحب للدوران · عجلة الفأرة أو إصبعان للتكبير ·" data-t-en="Drag to rotate · wheel or two fingers to zoom ·">اسحب للدوران · عجلة الفأرة أو إصبعان للتكبير ·</span>
+    <a href="method.html" data-t-ar="المنهجية" data-t-en="method">المنهجية</a></span>
+</div>
+
+<div id="overlay"><div class="box" id="overlayBox" data-t-ar="جارٍ تحميل التضاريس…" data-t-en="Loading terrain…">جارٍ تحميل التضاريس…</div></div>
+
+<script src="i18n.js"></script>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module" src="surface.js"></script>
+</body>
+</html>

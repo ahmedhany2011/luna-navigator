@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050711">
+<title>LUNA NAVIGATOR · تفاصيل الموقع</title>
+<link rel="stylesheet" href="ref.css">
+<link rel="stylesheet" href="site.css">
+<style>
+  .detail-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  @media (max-width: 900px) { .detail-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .fact-list { border: 1px solid var(--line); background: #0d142ba3; margin-top: 14px; }
+  .fact-row { display: flex; justify-content: space-between; gap: 14px; padding: 11px 16px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+  .fact-row:last-child { border-bottom: 0; }
+  .fact-row b { color: var(--silver); font: 12px var(--mono); }
+  .site-switch { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .site-switch a { border: 1px solid var(--line); color: var(--muted); padding: 8px 11px; font: 10px var(--mono); text-decoration: none; }
+  .site-switch a.on { border-color: #24b8ff8c; background: #24b8ff17; color: var(--text); }
+  .cta-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="side-rail" id="rail"></aside>
+  <main class="main-stage">
+    <header class="topbar" id="topbar"></header>
+    <div class="page-frame">
+      <div class="page-content">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow" id="dEyebrow"></div>
+            <h1 id="dName"></h1>
+            <p id="dCoords"></p>
+          </div>
+          <span class="section-index" id="dCall"></span>
+        </div>
+        <div class="detail-metrics" id="dMetrics"></div>
+        <div class="fact-list" id="dFacts"></div>
+        <div class="site-switch" id="dSwitch"></div>
+        <div class="cta-row">
+          <a class="primary-button" id="dTerrain"></a>
+          <a class="secondary-button" href="compare.html" id="dCompare"></a>
+        </div>
+      </div>
+      <footer class="app-footer" id="footer"></footer>
+    </div>
+  </main>
+  <nav class="mobile-nav" id="mobilenav"></nav>
+</div>
+
+<script>
+const KEY = new URLSearchParams(location.search).get('key') || 'Site01';
+window.PAGE = { kicker: 'SITE DETAIL', kicker_ar: 'تفاصيل الموقع', title: 'SITE DETAIL', title_ar: 'تفاصيل الموقع', active: 'sites' };
+const T = {
+  ar: { eyebrow: '03 / تفاصيل الموقع', elev: 'أعلى ارتفاع', slope: 'متوسط الميل', light: 'الإضاءة', earth: 'رؤية الأرض',
+    facts: 'الأرقام المحسوبة', f1: 'أقل ارتفاع في المربع', f2: 'أعلى ارتفاع في المربع', f3: 'وسيط الميل',
+    f4: 'أقصى ميل', f5: 'نسبة المساحة تحت 10°', f6: 'نسبة المساحة تحت 15°', f7: 'مساحة الظل الدائم',
+    f8: 'وسيط زاوية الأفق', f9: 'أعلى إضاءة مسجّلة', f10: 'أعلى رؤية للأرض',
+    terrain: 'افتح التضاريس ثلاثية الأبعاد', compare: 'قارن المواقع', switch: 'بدّل الموقع' },
+  en: { eyebrow: '03 / SITE DETAIL', elev: 'Peak elevation', slope: 'Mean slope', light: 'Illumination', earth: 'Earth visibility',
+    facts: 'Computed values', f1: 'Lowest elevation in the box', f2: 'Highest elevation in the box', f3: 'Median slope',
+    f4: 'Maximum slope', f5: 'Area under 10°', f6: 'Area under 15°', f7: 'Permanent-shadow area',
+    f8: 'Median horizon angle', f9: 'Peak illumination recorded', f10: 'Peak Earth visibility',
+    terrain: 'Open 3D terrain', compare: 'Compare sites', switch: 'Switch site' }
+};
+</script>
+<script src="shell.js"></script>
+<script>
+fetch('data.json').then(r => r.json()).then(d => {
+  function render(lang) {
+    const ar = lang === 'ar', t = T[lang], s = d.sites.find(x => x.key === KEY) || d.sites[0];
+    const idx = d.sites.indexOf(s) + 1;
+    document.title = 'LUNA NAVIGATOR · ' + (ar ? s.name_ar : s.name);
+    document.getElementById('dEyebrow').textContent = t.eyebrow;
+    document.getElementById('dName').textContent = ar ? s.name_ar : s.name;
+    document.getElementById('dCoords').textContent = `${s.lat.toFixed(4)}° S · ${s.lon.toFixed(4)}° E`;
+    document.getElementById('dCall').textContent = `LUNA-0${idx}`;
+    const pill = (label, val, unit, cls) =>
+      `<div class="metric-pill ${cls}"><span class="metric-label">${label}</span><strong>${val}<small>${unit}</small></strong></div>`;
+    document.getElementById('dMetrics').innerHTML =
+      pill(t.elev, (s.elev_max / 1000).toFixed(1), 'km', 'blue') +
+      pill(t.slope, s.slope_mean.toFixed(1), '°', 'amber') +
+      pill(t.light, Math.round(s.illum_mean * 100), '%', 'purple') +
+      pill(t.earth, Math.round(s.earth_mean * 100), '%', 'slate');
+    const rows = [
+      [t.f1, s.elev_min.toFixed(1) + ' m'], [t.f2, s.elev_max.toFixed(1) + ' m'],
+      [t.f3, s.slope_median.toFixed(1) + '°'], [t.f4, s.slope_max.toFixed(1) + '°'],
+      [t.f5, s.pct_under_10.toFixed(1) + ' %'], [t.f6, s.pct_under_15.toFixed(1) + ' %'],
+      [t.f7, s.psr_pct.toFixed(1) + ' %'], [t.f8, s.horizon_median.toFixed(2) + '°'],
+      [t.f9, Math.round(s.illum_max * 100) + ' %'], [t.f10, Math.round(s.earth_max * 100) + ' %']
+    ];
+    document.getElementById('dFacts').innerHTML = rows.map(([k, v]) => `<div class="fact-row"><span>${k}</span><b dir="ltr">${v}</b></div>`).join('');
+    document.getElementById('dSwitch').innerHTML = d.sites.map((x, i) =>
+      `<a href="site.html?key=${x.key}${lang === 'en' ? '&lang=en' : ''}" class="${x.key === s.key ? 'on' : ''}">LUNA-0${i + 1} · ${ar ? x.name_ar : x.name}</a>`).join('');
+    const terr = document.getElementById('dTerrain');
+    terr.textContent = t.terrain; terr.href = 'surface.html?site=' + s.key;
+    document.getElementById('dCompare').textContent = t.compare;
+  }
+  window.onLang = render; render(window.LUNA.lang);
+});
+</script>
+</body>
+</html>

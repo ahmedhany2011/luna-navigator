@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050711">
+<title>LUNA NAVIGATOR · الشمس ورؤية الأرض</title>
+<link rel="stylesheet" href="ref.css">
+<link rel="stylesheet" href="site.css">
+<style>
+  .chart-wrap svg { display: block; width: 100%; height: auto; }
+  .sky-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  @media (max-width: 900px) { .sky-grid { grid-template-columns: 1fr; } }
+  .sky-card { border: 1px solid var(--line); background: #0d142ba3; padding: 18px; }
+  .sky-card h3 { font: 500 17px var(--display); margin: 6px 0 14px; }
+  .sky-big { font: 500 30px var(--display); color: var(--silver); }
+  .sky-big small { font: 11px var(--mono); color: var(--faint); margin-inline-start: 4px; }
+  .sky-sub { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .dates-panel { border: 1px solid var(--line); background: #0d142ba3; padding: 18px; margin-top: 16px; }
+  .dates-table { max-height: 320px; overflow: auto; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="side-rail" id="rail"></aside>
+  <main class="main-stage">
+    <header class="topbar" id="topbar"></header>
+    <div class="page-frame">
+      <div class="page-content">
+
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow" id="skEyebrow"></div>
+            <h1 id="skH1"></h1>
+            <p id="skP"></p>
+          </div>
+          <span class="section-index" id="skIndex"></span>
+        </div>
+
+        <div class="sky-grid" id="skyCards"></div>
+
+        <div class="dates-panel">
+          <div class="eyebrow" id="skDatesEyebrow"></div>
+          <div class="chart-wrap" id="skChart" style="margin-top:12px"></div>
+          <div class="dates-table comparison-table" id="skTable" style="margin-top:14px"></div>
+        </div>
+
+      </div>
+      <footer class="app-footer" id="footer"></footer>
+    </div>
+  </main>
+  <nav class="mobile-nav" id="mobilenav"></nav>
+</div>
+
+<script>
+const MODE = new URLSearchParams(location.search).get('m') === 'earth' ? 'earth' : 'sun';
+window.PAGE = MODE === 'earth'
+  ? { kicker: 'COMMUNICATION', kicker_ar: 'الاتصال', title: 'EARTH VISIBILITY', title_ar: 'رؤية الأرض', active: 'earth' }
+  : { kicker: 'POWER', kicker_ar: 'الطاقة', title: 'SUN & ILLUMINATION', title_ar: 'الشمس والإضاءة', active: 'sun' };
+const TXT = {
+  sun: {
+    ar: { eyebrow: '06 / الشمس والإضاءة', h1: 'الإضاءة هي الطاقة، والطاقة هي مدة المهمة.',
+      p: 'متوسط نسبة الوقت المضاء لكل منطقة على 2009–2013، وأعلى نسبة مسجّلة، وأطول فترة ظلام داخل نافذة المهمة. كلها محسوبة من خرائط الإضاءة المنشورة ومن هندسة الشمس في JPL Horizons.',
+      cards: 'متوسط الإضاءة', peak: 'أعلى إضاءة', dark: 'أطول ظلام متصل', hours: 'ساعة', dates: 'الـ48 تاريخًا التوضيحية · نسبة الوقت المضاء', idx: 'الإضاءة' },
+    en: { eyebrow: '06 / SUN & ILLUMINATION', h1: 'Illumination is power, and power is mission duration.',
+      p: 'Mean fraction of time lit per region over 2009-2013, the highest fraction recorded, and the longest dark stretch inside the mission window. All computed from the published illumination products and Sun geometry from JPL Horizons.',
+      cards: 'Mean illumination', peak: 'Peak illumination', dark: 'Longest dark stretch', hours: 'hours', dates: 'The 48 illustrative dates · lit fraction', idx: 'ILLUMINATION' }
+  },
+  earth: {
+    ar: { eyebrow: '07 / رؤية الأرض', h1: 'لو الأرض مش فوق الأفق، مفيش اتصال مباشر.',
+      p: 'متوسط نسبة الوقت اللي تكون فيه الأرض مرئية من كل منطقة على 2009–2013، وأعلى نسبة، وأطول انقطاع داخل نافذة المهمة. محسوبة من خرائط الأفق المحلي ومن هندسة الأرض في JPL Horizons.',
+      cards: 'متوسط رؤية الأرض', peak: 'أعلى رؤية', dark: 'أطول انقطاع', hours: 'ساعة', dates: 'الـ48 تاريخًا التوضيحية · نسبة رؤية الأرض', idx: 'رؤية الأرض' },
+    en: { eyebrow: '07 / EARTH VISIBILITY', h1: 'If Earth is below the horizon, there is no direct link.',
+      p: 'Mean fraction of time Earth is visible from each region over 2009-2013, the highest fraction, and the longest outage inside the mission window. Computed from the local horizon maps and Earth geometry from JPL Horizons.',
+      cards: 'Mean Earth visibility', peak: 'Peak visibility', dark: 'Longest outage', hours: 'hours', dates: 'The 48 illustrative dates · Earth-visible fraction', idx: 'EARTH VISIBILITY' }
+  }
+};
+</script>
+<script src="shell.js"></script>
+<script>
+fetch('data.json').then(r => r.json()).then(d => {
+  function chart(vals, labels, color) {
+    const W = 720, H = 150, padX = 30, top = 12, bottom = 22;
+    const max = Math.max(...vals, 0.01) * 1.15;
+    const x = i => padX + (W - padX * 2) * (vals.length === 1 ? .5 : i / (vals.length - 1));
+    const y = v => top + (H - top - bottom) * (1 - v / max);
+    const pts = vals.map((v, i) => [x(i), y(v)]);
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const area = line + ` L${pts[pts.length - 1][0].toFixed(1)} ${H - bottom} L${pts[0][0].toFixed(1)} ${H - bottom} Z`;
+    return `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${color}" stop-opacity=".32"/><stop offset="100%" stop-color="${color}" stop-opacity=".02"/></linearGradient></defs>
+      <path d="${area}" fill="url(#gg)"/><path d="${line}" fill="none" stroke="${color}" stroke-width="1.6"/>
+      ${labels.map((l, i) => i % 6 ? '' : `<text x="${x(i).toFixed(1)}" y="${H - 6}" fill="#61708d" font-family="DM Mono,monospace" font-size="8" text-anchor="middle">${l}</text>`).join('')}
+    </svg>`;
+  }
+  function render(lang) {
+    const ar = lang === 'ar', T = TXT[MODE][lang];
+    document.getElementById('skEyebrow').textContent = T.eyebrow;
+    document.getElementById('skH1').textContent = T.h1;
+    document.getElementById('skP').textContent = T.p;
+    document.getElementById('skIndex').textContent = T.idx;
+    document.getElementById('skDatesEyebrow').textContent = T.dates;
+    const cards = d.sites.map((s, i) => {
+      const mean = MODE === 'sun' ? s.illum_mean : s.earth_mean;
+      const peak = MODE === 'sun' ? s.illum_max : s.earth_max;
+      const w = d.windows.filter(w => w.site === s.key);
+      const longest = Math.max(...w.map(w => MODE === 'sun' ? w.dark_longest_h : w.earth_longest_outage_h));
+      return `<article class="sky-card"><span class="site-call">LUNA-0${i + 1}</span>
+        <h3>${ar ? s.name_ar : s.name}</h3>
+        <div class="sky-big">${Math.round(mean * 100)}<small>%</small></div>
+        <div class="sky-sub">${T.cards} · ${T.peak} ${Math.round(peak * 100)}%</div>
+        <div class="sky-sub">${T.dark} ${longest} ${T.hours}</div></article>`;
+    }).join('');
+    document.getElementById('skyCards').innerHTML = cards;
+    const w0 = d.windows.filter(w => w.site === d.sites[0].key);
+    const vals = w0.map(w => MODE === 'sun' ? w.sunlit_frac : w.earth_frac);
+    document.getElementById('skChart').innerHTML = chart(vals, w0.map(w => w.date.slice(2, 7)), MODE === 'sun' ? '#865bff' : '#ffb45e');
+    document.getElementById('skTable').innerHTML =
+      `<div class="table-row table-head"><span>${ar ? 'التاريخ' : 'Date'}</span><span>${ar ? 'الوقت المضاء' : 'Lit'}</span><span>${ar ? 'رؤية الأرض' : 'Earth'}</span></div>` +
+      w0.map(w => `<div class="table-row"><span>${w.date}</span><span dir="ltr"><b>${Math.round(w.sunlit_frac * 100)}</b> %</span><span dir="ltr"><b>${Math.round(w.earth_frac * 100)}</b> %</span></div>`).join('');
+  }
+  window.onLang = render; render(window.LUNA.lang);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050711">
+<title>LUNA NAVIGATOR · المنهجية</title>
+<link rel="stylesheet" href="ref.css">
+<link rel="stylesheet" href="site.css">
+<style>
+  .method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); margin-top: 18px; }
+  @media (max-width: 860px) { .method-grid { grid-template-columns: 1fr; } }
+  .method-cell { background: #091025; padding: 22px; }
+  .method-cell h3 { font: 500 18px var(--display); margin: 8px 0 10px; }
+  .method-cell p { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 0; }
+  .method-wide { background: #091025; padding: 24px; margin-top: 1px; }
+  .method-wide p { color: var(--muted); font-size: 13px; line-height: 1.8; margin: 10px 0 0; }
+  .method-wide ul { color: var(--muted); font-size: 13px; line-height: 1.8; margin: 10px 0 0; padding-inline-start: 20px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="side-rail" id="rail"></aside>
+  <main class="main-stage">
+    <header class="topbar" id="topbar"></header>
+    <div class="page-frame">
+      <div class="page-content">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow" data-i="mt.eyebrow"></div>
+            <h1 data-i="mt.h1"></h1>
+            <p data-i="mt.p"></p>
+          </div>
+          <a class="section-index" href="data.html" data-i="mt.src"></a>
+        </div>
+        <div class="method-grid">
+          <div class="method-cell"><div class="eyebrow" data-i="mt.a.e"></div><h3 data-i="mt.a.h"></h3><p data-i="mt.a.p"></p></div>
+          <div class="method-cell"><div class="eyebrow" data-i="mt.b.e"></div><h3 data-i="mt.b.h"></h3><p data-i="mt.b.p"></p></div>
+          <div class="method-cell"><div class="eyebrow" data-i="mt.c.e"></div><h3 data-i="mt.c.h"></h3><p data-i="mt.c.p"></p></div>
+          <div class="method-cell"><div class="eyebrow" data-i="mt.d.e"></div><h3 data-i="mt.d.h"></h3><p data-i="mt.d.p"></p></div>
+        </div>
+        <div class="method-wide">
+          <div class="eyebrow" data-i="mt.limits.e"></div>
+          <ul>
+            <li data-i="mt.l1"></li>
+            <li data-i="mt.l2"></li>
+            <li data-i="mt.l3"></li>
+            <li data-i="mt.l4"></li>
+          </ul>
+        </div>
+      </div>
+      <footer class="app-footer" id="footer"></footer>
+    </div>
+  </main>
+  <nav class="mobile-nav" id="mobilenav"></nav>
+</div>
+
+<script>
+window.PAGE = { kicker: 'METHOD', kicker_ar: 'المنهجية', title: 'HOW IT IS COMPUTED', title_ar: 'كيف تُحسب الأرقام', active: 'about' };
+window.PAGE_I18N = {
+  ar: {
+    'mt.eyebrow': '10 / المنهجية', 'mt.h1': 'كل رقم له طريق واضح من الخريطة لحد الشاشة.',
+    'mt.p': 'الصفحة دي بتقول بالضبط إيه اللي اتحسب، وإيه اللي الخريطة مش قادرة تقوله، عشان الفرق بين العرض والقرار يفضل واضح.',
+    'mt.src': 'المصادر السبعة',
+    'mt.a.e': 'التضاريس', 'mt.a.h': 'الارتفاع والميل من LOLA',
+    'mt.a.p': 'مربع 15×15 كم حول مركز كل منطقة، بدقة 5 متر/بكسل. الميل محسوب من مشتقة الارتفاع، ويُعرض متوسطه ووسيطه وأقصاه ونسبة المساحة تحت 10° و15°.',
+    'mt.b.e': 'الضوء والاتصال', 'mt.b.h': 'الإضاءة ورؤية الأرض',
+    'mt.b.p': 'المتوسطات من خرائط الإضاءة المنشورة بدقة 60 متر/بكسل على 2009–2013. النوافذ اليومية محسوبة من هندسة الشمس والأرض في JPL Horizons على خطوة ساعة، مع الأفق المحلي المحسوب من نموذج الارتفاع.',
+    'mt.c.e': 'المقارنة', 'mt.c.h': 'بدون درجة واحدة',
+    'mt.c.p': 'المقارنة بتعرض العوامل جنب بعض بدل ما تدمجها في رقم. الترتيب بالأوزان موجود، لكن الأوزان المتساوية عنصر نائب لحد ما صاحب المشروع يختارها ويبرّرها.',
+    'mt.d.e': 'التحقق', 'mt.d.h': 'تقدير مقابل قياس',
+    'mt.d.p': 'كل قيمة لها مقابل في ملف البيانات، ومفيش رقم مكتوب بالإيد. المناطق الثلاثة من قائمة ناسا 2022، والـ48 تاريخًا سيناريوهات توضيحية لاختبار المقارنة.',
+    'mt.limits.e': 'الحدود',
+    'mt.l1': 'الأداة مش حكم على صلاحية موقع، ومش بديل عن تقييم علمي أو هندسي.',
+    'mt.l2': 'الإضاءة ورؤية الأرض متوسطات من منتجات منشورة بدقة 60 متر/بكسل؛ التفاصيل الأصغر من بكسل واحد مش ممثلة.',
+    'mt.l3': 'الميل المحسوب من نموذج الارتفاع بيوصف السطح، مش عوائق الهبوط نفسها.',
+    'mt.l4': 'الـ48 تاريخًا سيناريوهات، مش مواعيد إطلاق، ومهمة Artemis III نفسها صارت في 2027 اختبارًا في مدار أرضي منخفض والهبوط المأهول مستهدف 2028.'
+  },
+  en: {
+    'mt.eyebrow': '10 / METHOD', 'mt.h1': 'Every number has a clear path from the map to the screen.',
+    'mt.p': 'This page states exactly what is computed, and what the map cannot say, so the line between a demonstration and a decision stays visible.',
+    'mt.src': 'The seven sources',
+    'mt.a.e': 'TERRAIN', 'mt.a.h': 'Elevation and slope from LOLA',
+    'mt.a.p': 'A 15 x 15 km box around each region centre at 5 m/pixel. Slope is derived from the elevation gradient, reported as mean, median, maximum, and the share of area under 10° and 15°.',
+    'mt.b.e': 'LIGHT AND LINK', 'mt.b.h': 'Illumination and Earth visibility',
+    'mt.b.p': 'Means come from the published 60 m/pixel illumination products over 2009-2013. The daily windows are computed from Sun and Earth geometry in JPL Horizons at one-hour steps, against a local horizon derived from the elevation model.',
+    'mt.c.e': 'COMPARISON', 'mt.c.h': 'No single score',
+    'mt.c.p': 'The comparison shows the factors side by side instead of collapsing them. A weighted ranking exists, but the equal weights are a placeholder until the project owner chooses and justifies them.',
+    'mt.d.e': 'VERIFICATION', 'mt.d.h': 'Measured, not estimated',
+    'mt.d.p': 'Every value has its counterpart in the data file, and nothing is typed by hand. The three regions come from NASA\'s 2022 list, and the 48 dates are illustrative scenarios for exercising the comparison.',
+    'mt.limits.e': 'LIMITS',
+    'mt.l1': 'This is not a verdict on any site and not a substitute for scientific or engineering assessment.',
+    'mt.l2': 'Illumination and Earth visibility are means from published 60 m/pixel products; detail below one pixel is not represented.',
+    'mt.l3': 'Slope derived from an elevation model describes the surface, not the landing hazards themselves.',
+    'mt.l4': 'The 48 dates are scenarios, not launch opportunities, and Artemis III itself is now a 2027 low-Earth-orbit lander test with the crewed landing targeted for 2028.'
+  }
+};
+</script>
+<script src="shell.js"></script>
+</body>
+</html>
